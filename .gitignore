@@ -1,0 +1,22 @@
+# Firebase private credentials
+backend/secrets/
+backend/.env
+backend/media/news/
+
+
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+/.venv*/
+node_modules/
+.next/
+__pycache__/
+*.pyc
+*.tsbuildinfo
+/browser-extension/dist/
+
+# Local model weights
+/backend/models/modernbert/

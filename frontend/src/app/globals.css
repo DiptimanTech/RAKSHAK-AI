@@ -1,0 +1,84 @@
+
+@import "tailwindcss";
+
+:root {
+  --background: #f3f7ff;
+  --foreground: #0f172a;
+  --primary: #2563eb;
+  --secondary: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+}
+
+@layer base {
+  body {
+    min-height: 100dvh;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  button:enabled, select:enabled { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  button, a, label[for] { touch-action: manipulation; }
+  a, button, input, select, textarea { scroll-margin-block: 5.5rem 2rem; }
+  :is(a, button, input, textarea, select):focus-visible,
+  label:has(input[type="file"]:focus-visible) {
+    outline: 3px solid #2563eb;
+    outline-offset: 3px;
+  }
+  input, textarea, select { min-width: 0; max-width: 100%; }
+  :is(h1, h2, h3, h4, p, dd, td, [role="alert"]) { overflow-wrap: anywhere; }
+  :is(button, a) > svg { flex-shrink: 0; }
+}
+
+.account-page {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: clamp(1rem, 4vh, 3rem) clamp(.8rem, 3vw, 2rem);
+  background: linear-gradient(132deg, #0ea5e9, #1958ed 53%, #102c87);
+}
+.account-page > section {
+  overflow-wrap: anywhere;
+  border-radius: 1.65rem;
+  box-shadow: 0 22px 62px #07185c47;
+}
+@media (max-width: 27rem) {
+  .account-page > section { padding: 1.15rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  :where(a, button, label[for], .cursor-pointer) {
+    transition: translate .16s ease, scale .16s ease, color .16s ease,
+      background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+  main :is(button:enabled, a[href], label.cursor-pointer):not(.absolute.inset-0, .fixed.inset-0):active {
+    translate: 2px 0;
+    scale: .98;
+    transition-duration: 70ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  main :is(a, button, article, .group, .group svg, .group span):is(:hover, :active) {
+    translate: none;
+    scale: none;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  main :is(input, select, textarea):not([type="file"], [type="checkbox"], [type="radio"]) {
+    font-size: 1rem;
+  }
+  main :is(input, select, button):not(.sr-only, [type="file"], [type="checkbox"], [type="radio"]) {
+    min-height: 2.75rem;
+  }
+  [role="dialog"] { max-height: calc(100dvh - 2rem); overflow-y: auto; }
+}

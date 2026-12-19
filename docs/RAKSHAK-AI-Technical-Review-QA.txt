@@ -1,0 +1,502 @@
+QUESTION
+
+analyze each all frontend and backend files single code and then after understand all workflow and how it work tell me how 5 tier Ai work and the each tools works in behind which feature and detect malicious files, url, QR, emails and messages tell me just.  Basically it's just a questions, okay? You not change to any logic or any front-end back-end file, okay? So how the entire thing works, so give me that, okay noob.
+
+ANSWER
+
+I reviewed your **RAKSHAK AI frontend and backend source code**, including the AI providers, scanning services, API integrations, authentication, scoring and dashboard workflows.
+
+**I haven't modified any files, code or application logic.** This is a read-only analysis of your current implementation. I haven't performed live API tests.
+
+# 1. Overall RAKSHAK AI architecture
+
+| Component | Technology | Purpose |
+|---|---|---|
+| Frontend | Next.js, React, TypeScript | User interface and dashboard |
+| Design | Tailwind CSS | Responsive styling |
+| Backend | Python FastAPI | Processing requests and detections |
+| Authentication | Firebase Authentication | Login and identity verification |
+| Database | Firebase Firestore | Accounts, scan history, scores and records |
+| Cloud AI | Five AI providers | Threat analysis and assistance |
+| Offline AI | ModernBERT-base | Local text classification |
+| File scanning | VirusTotal | Malware detection reports |
+| URL intelligence | URLhaus, VirusTotal | URL threat intelligence |
+| IP intelligence | AbuseIPDB | IP reputation checking |
+| QR decoding | ZXing | Camera and image QR detection |
+
+### Overall workflow
+
+```text
+                 USER
+                   │
+                   ▼
+          RAKSHAK AI Dashboard
+                   │
+                   ▼
+         Firebase Authentication
+                   │
+                   ▼
+             FastAPI Backend
+                   │
+       ┌───────────┼───────────┐
+       ▼           ▼           ▼
+   AI Engine   Threat APIs   Firestore
+       │           │           │
+       └───────────┼───────────┘
+                   ▼
+            Detection Result
+                   │
+                   ▼
+           Protection Summary
+```
+
+# 2. How your five-tier AI system works
+
+Your project actually contains **five cloud AI tiers and one offline AI tier**.
+
+The central detection controller is `backend/app/ai/orchestrator.py`.
+
+| Tier | Provider | Configured model | Responsibility |
+|---|---|---|---|
+| 1 | Google Gemini | Gemini 2.5 Flash | Primary AI |
+| 2 | Groq | Llama 3.3 70B Versatile | First fallback |
+| 3 | Cerebras | Llama 3.3 70B | Second fallback |
+| 4 | OpenRouter | GPT-4o Mini | Third fallback |
+| 5 | Mistral | Mistral Small Latest | Fourth fallback |
+| 6 | ModernBERT | ModernBERT-base | Local offline fallback |
+
+### Automatic fallback architecture
+
+```text
+           User submits content
+                     │
+                     ▼
+             ① Google Gemini
+                     │ Failure
+                     ▼
+                 ② Groq
+                     │ Failure
+                     ▼
+               ③ Cerebras
+                     │ Failure
+                     ▼
+              ④ OpenRouter
+                     │ Failure
+                     ▼
+                ⑤ Mistral
+                     │ Failure
+                     ▼
+              ⑥ ModernBERT
+                Local Model
+                     │
+                     ▼
+             Final AI Result
+```
+
+The system moves to the next provider when the current provider encounters an error, timeout, rate limit, missing configuration or invalid response.
+
+**Important:** Your system uses sequential fallback. Once one provider returns a valid response, the remaining providers are skipped. It does not collect five opinions or perform majority voting.
+
+Even a valid `unknown` verdict ends the fallback sequence.
+
+The AI detection engine requests the following information:
+
+- Verdict
+- Risk score
+- Confidence
+- Explanation
+- Reasons
+- Provider and model used
+- Providers attempted
+
+# 3. Which feature uses which detection tool?
+
+This is the actual mapping in your current codebase.
+
+| Feature | Detection technology | Current implementation |
+|---|---|---|
+| Threat Scan | Five-tier AI, ModernBERT, VirusTotal, URLhaus | ✅ Integrated, with limitations |
+| QR Scanner | ZXing, AI, VirusTotal, URLhaus | ✅ Integrated, with limitations |
+| File Validation | VirusTotal, SHA-256 | ✅ Integrated, with limitations |
+| IP Validation | AbuseIPDB | ✅ Integrated |
+| Email detection | AI text-analysis capability | ⚠️ No dedicated scanner |
+| Message detection | AI assistant and ModernBERT | ⚠️ Partial |
+| Protection Summary | Automatic scoring and six-tier AI advice | ✅ Integrated |
+| AI Support Assistant | Five cloud providers, ModernBERT | ✅ Integrated |
+| PhishTank | Unimplemented integration file | ❌ Inactive |
+| OpenPhish | Unimplemented integration file | ❌ Inactive |
+
+# 4. Threat Scan — Malicious URL detection
+
+**Frontend:** `dashboard/scan/page.tsx`
+
+**Backend:** `scanner_service.py`
+
+### Detection workflow
+
+```text
+          User enters URL
+                 │
+                 ▼
+          URL validation
+                 │
+                 ▼
+        AI fallback analysis
+                 │
+                 ▼
+       VirusTotal submission
+                 │
+                 ▼
+          URLhaus lookup
+                 │
+                 ▼
+          Combine results
+                 │
+                 ▼
+        Save scan history
+                 │
+                 ▼
+          Display verdict
+```
+
+### What each detection engine does
+
+**A. AI engine**
+
+The selected AI model examines the submitted URL text for potential phishing, fraud, scams and suspicious characteristics.
+
+**B. VirusTotal**
+
+The backend submits the URL to VirusTotal for external analysis and receives an analysis ID.
+
+**C. URLhaus**
+
+The backend checks whether the URL appears in the URLhaus malware database.
+
+### Final verdict priority
+
+| Condition | Verdict |
+|---|---|
+| URLhaus reports a matching entry | 🔴 Malicious |
+| Available VirusTotal statistics contain malicious detections | 🔴 Malicious |
+| Available VirusTotal statistics contain suspicious detections | 🟠 Suspicious |
+| AI returns a valid verdict | AI verdict |
+| Insufficient evidence | ⚪ Unknown |
+
+### Current limitation
+
+Your VirusTotal integration contains a `get_analysis()` function. However, the current scanning workflow does not call it after submitting a URL.
+
+Consequently, VirusTotal can remain **Analysis pending**, and its completed detection statistics may never reach the application.
+
+The immediate verdict currently depends primarily on AI analysis and URLhaus.
+
+# 5. QR code detection
+
+**Frontend:** `dashboard/qr/page.tsx`
+
+**Backend:** `api/v1/qr.py`
+
+```text
+        Camera / QR image
+                 │
+                 ▼
+           ZXing decoder
+                 │
+                 ▼
+         Extract QR content
+                 │
+          HTTP or HTTPS?
+           /          \
+         Yes           No
+          │             │
+     URL Scanner    Unsupported
+          │
+     AI + VirusTotal
+       + URLhaus
+          │
+     Final verdict
+```
+
+The QR image is decoded inside the user's browser. Only the extracted web destination is submitted for threat analysis.
+
+| QR content | Current support |
+|---|---|
+| HTTP website | ✅ |
+| HTTPS website | ✅ |
+| Phishing website URL | ✅ Can be assessed |
+| Known malware URL | ✅ Can be assessed |
+| UPI payment QR | ❌ Unsupported |
+| Wi-Fi QR | ❌ Unsupported |
+| Plain-text QR | ❌ Unsupported |
+| Contact information QR | ❌ Unsupported |
+
+The application does not automatically open the decoded destination. It also does not independently follow and inspect the complete redirect chain.
+
+# 6. File Validation — Malware detection
+
+**Frontend:** `dashboard/files/page.tsx`
+
+**Backend:** `file_service.py`, `virustotal.py`
+
+Your file validation uses VirusTotal.
+
+```text
+           User selects file
+                   │
+                   ▼
+        Check maximum 200 MB
+                   │
+                   ▼
+         Generate SHA-256 hash
+                   │
+                   ▼
+      Search VirusTotal database
+                   │
+           Report available?
+             /          \
+           Yes           No
+            │             │
+      Read existing    Upload file
+         report            │
+            │         Analysis pending
+            ▼
+      Detection statistics
+```
+
+### File upload handling
+
+| File size | Processing |
+|---|---|
+| Below 32,000,000 bytes | Direct VirusTotal upload |
+| 32,000,000 bytes through 200 MiB | Special VirusTotal upload URL |
+| Above 200 MiB | Rejected |
+| Empty file | Rejected |
+
+All file extensions are accepted by your application's upload interface.
+
+### Detection interpretation
+
+| VirusTotal result | Protection Summary |
+|---|---|
+| One or more malicious detections | 🔴 Malicious |
+| One or more suspicious detections, with no malicious detections | 🟠 Suspicious |
+| Harmless or undetected results without flags | 🔵 No threat flagged |
+| Newly submitted file | 🟡 Pending |
+| Insufficient statistics | ⚪ Inconclusive |
+
+**Current limitations**
+
+- Newly submitted files do not automatically retrieve their completed analysis.
+- The five-tier AI does not independently analyze file binaries.
+- ModernBERT cannot replace VirusTotal for offline malware scanning.
+- Files without existing reports are uploaded to public VirusTotal, as disclosed on your upload page.
+
+# 7. IP Validation
+
+**Frontend:** `dashboard/ip/page.tsx`
+
+**Backend:** `ip_validation.py`, `abuseipdb.py`
+
+```text
+         User enters IP address
+                    │
+                    ▼
+          Validate IPv4 / IPv6
+                    │
+                    ▼
+          Public IP verification
+                    │
+                    ▼
+              AbuseIPDB API
+                    │
+                    ▼
+         Abuse confidence score
+                    │
+                    ▼
+              Final verdict
+```
+
+Your application uses a **90-day reporting window**.
+
+| Abuse confidence score | Result |
+|---|---|
+| 0–49 | 🔵 Not flagged |
+| 50–100 | 🟠 Suspicious |
+
+The dashboard displays the IP address, IP version, abuse confidence, total reports, last reported date, country and internet service provider.
+
+This feature operates independently of the AI fallback engine.
+
+# 8. Email and message detection
+
+This is an important finding from the code review.
+
+Your AI providers contain instructions for detecting phishing, fraudulent messages, scams and suspicious activities.
+
+However, your current dashboard **does not have a dedicated email or message scanning feature**.
+
+| Capability | Current status |
+|---|---|
+| AI understands suspicious text | ✅ |
+| ModernBERT classifies message text | ✅ |
+| Ask AI assistant about suspicious messages | ✅ |
+| Dedicated message scanning page | ❌ |
+| Dedicated email scanning page | ❌ |
+| Automatic Gmail inbox monitoring | ❌ |
+| Automatic SMS monitoring | ❌ |
+| Email header authentication analysis | ❌ |
+| Automatic email attachment extraction | ❌ |
+| Manually upload an attachment for scanning | ✅ |
+
+Your Threat Scan page currently accepts website URLs only.
+
+The AI assistant can provide guidance about submitted text, but that conversation does not produce a formal scan record or automatically update the user's safety score.
+
+# 9. How ModernBERT works offline
+
+**Model location:** `backend/models/modernbert`
+
+**Controller:** `backend/app/ai/local_model.py`
+
+Your installed model is **ModernBERT-base**.
+
+It compares the meaning of submitted text against predefined reference messages belonging to four categories.
+
+| Classification | Final verdict |
+|---|---|
+| Ordinary message | Safe |
+| Phishing | Malicious |
+| Spam | Suspicious |
+| Suspicious activity | Suspicious |
+| Insufficient evidence | Unknown |
+
+Your current implementation uses semantic similarity against 20 reference messages, with confidence-related checks before accepting a classification.
+
+It is a base text encoder with reference matching. It has not been specifically fine-tuned on a dedicated cybersecurity classification dataset in this project.
+
+### Offline capabilities
+
+| Feature | Offline capability |
+|---|---|
+| Message classification | ✅ |
+| Phishing text recognition | ✅ |
+| Spam classification | ✅ |
+| Basic support guidance | ✅ |
+| Protection Summary guidance | ✅ |
+| Live URL reputation | ❌ |
+| VirusTotal malware lookup | ❌ |
+| AbuseIPDB reputation lookup | ❌ |
+| Live threat intelligence retrieval | ❌ |
+
+ModernBERT runs locally on the backend computer. Firebase authentication and database-dependent functionality can still require internet connectivity.
+
+**Your entire application is therefore not fully offline-capable.**
+
+# 10. Protection Summary and safety scoring
+
+Your application currently has two separate scoring systems.
+
+## A. Protection Summary score
+
+This combines the latest results from four protection tools.
+
+- Threat Scan
+- QR Scanner
+- IP Validation
+- File Validation
+
+The calculation is:
+
+**Score = (Unflagged checks ÷ Conclusive checks) × 100**
+
+Example:
+
+| Feature | Result |
+|---|---|
+| Threat Scan | No threat flagged |
+| QR Scanner | Malicious |
+| IP Validation | No threat flagged |
+| File Validation | No threat flagged |
+
+**Protection Summary score = 75/100**
+
+Pending, unknown and unsupported outcomes are excluded.
+
+The summary is automatically generated and stored separately for the signed-in user in the current browser tab. The Clear Summary button resets it.
+
+The **Prioritize with AI** button uses the five cloud AI providers, followed by ModernBERT and predefined guidance if necessary. It submits tool names and outcomes without including the original scanned content.
+
+## B. Family and organization safety score
+
+This score is calculated on the backend using saved attack events.
+
+**Safety score = max(0, 100 − 10 × unique attempts)**
+
+**Risk percentage = 100 − safety score**
+
+| Attempts detected | Safety score | Risk | Risk level |
+|---:|---:|---:|---|
+| 0 | 100 | 0% | 🟢 Low |
+| 1 | 90 | 10% | 🟢 Low |
+| 3 | 70 | 30% | 🟡 Medium |
+| 5 | 50 | 50% | 🟠 High |
+| 7 | 30 | 70% | 🔴 Critical |
+| 10 | 0 | 100% | 🔴 Critical |
+
+Repeated detections of the same content for the same user and account scope count once.
+
+### Important finding
+
+Currently, only the shared URL and QR scanning service records attack events.
+
+| Detection source | Updates family/employee safety score |
+|---|---|
+| Malicious URL | ✅ |
+| Suspicious URL | ✅ |
+| Malicious QR destination | ✅ |
+| Suspicious QR destination | ✅ |
+| Malicious file | ❌ |
+| Suspicious IP | ❌ |
+| Phishing email | ❌ |
+| Suspicious message | ❌ |
+
+File and IP outcomes appear in Protection Summary, but they do not currently contribute to the persistent family and organization safety score.
+
+# 11. How the remaining features work
+
+| Feature | Behind-the-scenes operation |
+|---|---|
+| AI Support Assistant | Five cloud providers, offline ModernBERT guidance and support ticket handoff |
+| Threat News | Administrator-published Firestore articles |
+| Threat Heatmap | Administrator-managed regional incident records |
+| Threat Intelligence | Database intelligence records and published administrator reports |
+| Family Safety | Firebase accounts, Firestore membership, email invitations and OTP verification |
+| Organization | Organization-scoped employee records, departments and risk calculations |
+| SOS Alerts | Location and contact information saved to the support queue, with support email notification |
+| Police Help | OpenStreetMap, Overpass and Nominatim |
+| Support Center | Firestore customer tickets and agent replies |
+| Notifications | Published news, threat intelligence and heatmap updates |
+| Admin Panel | Account management, publishing, support management and session statistics |
+
+# 12. Final technical assessment
+
+Your RAKSHAK AI architecture currently combines **AI-assisted detection, external threat intelligence, local machine learning and rule-based scoring**.
+
+The main gaps I identified are:
+
+| Priority | Finding |
+|---|---|
+| 🔴 High | Completed VirusTotal analysis is not automatically retrieved after submission. |
+| 🔴 High | Dedicated email and message scanning is missing. |
+| 🔴 High | File and IP detections do not update family or employee safety scores. |
+| 🟠 Medium | ModernBERT uses reference-based classification without dedicated cybersecurity fine-tuning. |
+| 🟠 Medium | PhishTank and OpenPhish integration files are empty. |
+| 🟠 Medium | The AI assistant's product instructions contain outdated descriptions of File Validation and Organization management. |
+| 🟠 Medium | AI provider configuration status does not establish that the external API is operational. |
+
+**In simple terms:** Your five-tier AI system provides automatic fallback for AI-dependent functions. VirusTotal, URLhaus and AbuseIPDB operate as separate threat-intelligence services. ModernBERT provides limited offline text intelligence when cloud AI is unavailable.
+
+The architecture is implemented, but several detection workflows remain partially connected.
+
+**No frontend files, backend files, configurations, database records or application logic were changed during this review.**

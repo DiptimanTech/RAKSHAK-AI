@@ -1,0 +1,168 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 380px;
+  min-height: 450px;
+  background: #101827;
+  color: #ffffff;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.container {
+  padding: 20px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.logo {
+  width: 45px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #16a085;
+  color: #ffffff;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.header h1 {
+  font-size: 19px;
+  letter-spacing: 0.5px;
+}
+
+.subtitle {
+  margin-top: 4px;
+  color: #9caec2;
+  font-size: 12px;
+}
+
+.scan-section {
+  padding: 18px;
+  background: #1c293a;
+  border: 1px solid #304157;
+  border-radius: 12px;
+}
+
+.scan-section h2,
+.results-section h2 {
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+.description {
+  color: #aebdce;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+
+#scanButton {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #16a085;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+#scanButton:hover {
+  background: #12836e;
+}
+
+#scanButton:disabled {
+  background: #536779;
+  cursor: not-allowed;
+}
+
+#status {
+  margin-top: 12px;
+  color: #c2d0df;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#status.success {
+  color: #4ade80;
+}
+
+#status.error {
+  color: #fb7185;
+}
+
+.results-section {
+  margin-top: 22px;
+}
+
+#results {
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.empty-message {
+  padding: 15px;
+  color: #8fa1b5;
+  background: #1c293a;
+  border-radius: 8px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.result-card {
+  padding: 12px;
+  margin-bottom: 10px;
+  background: #1c293a;
+  border: 1px solid #304157;
+  border-radius: 8px;
+}
+
+.result-url {
+  color: #67d5c0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  margin-bottom: 8px;
+}
+
+.result-status {
+  color: #c2d0df;
+  font-size: 11px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.result-status.success {
+  color: #4ade80;
+}
+
+.result-status.error {
+  color: #fb7185;
+}
+
+footer {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid #304157;
+  text-align: center;
+}
+
+footer p {
+  color: #7f91a5;
+  font-size: 11px;
+}

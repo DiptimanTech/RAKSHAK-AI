@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>RAKSHAK-AI</title>
+
+  <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+  <main class="container">
+
+    <header class="header">
+      <div class="logo">R</div>
+
+      <div>
+        <h1>RAKSHAK-AI</h1>
+        <p class="subtitle">Smart Browsing Protection</p>
+      </div>
+    </header>
+
+    <section class="scan-section">
+      <h2>Website Security Scanner</h2>
+
+      <p class="description">
+        Check links on your current webpage for potential threats.
+      </p>
+
+      <button id="scanButton" type="button">
+        Scan Links
+      </button>
+
+      <p id="status" role="status" aria-live="polite">
+        Ready to scan.
+      </p>
+    </section>
+
+    <section class="results-section">
+      <h2>Scan Results</h2>
+
+      <div id="results">
+        <p class="empty-message">
+          Your scan results will appear here.
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      <p>Powered by RAKSHAK-AI</p>
+    </footer>
+
+  </main>
+
+  <script src="dist/popup.js"></script>
+</body>
+</html>

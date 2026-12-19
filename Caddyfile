@@ -1,0 +1,25 @@
+{
+	servers {
+		trusted_proxies static 127.0.0.1/32 ::1/128
+		client_ip_headers CF-Connecting-IP
+	}
+}
+
+http://:8080 {
+	@backend path /api/v1 /api/v1/* /media /media/*
+
+	handle @backend {
+		# Serve WebP covers with the image type even when Windows omits it.
+		header /media/news/*.webp Content-Type image/webp {
+			match status 2xx
+		}
+
+		reverse_proxy 127.0.0.1:8000 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+}

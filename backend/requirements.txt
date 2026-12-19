@@ -1,0 +1,30 @@
+# Backend dependencies for Python 3.12
+
+# API server, validation, and multipart uploads
+fastapi==0.163.1
+starlette==1.10.0
+uvicorn==0.54.0
+pydantic[email]==2.14.3
+python-multipart==0.0.34
+slowapi==0.1.10
+
+# Firebase Authentication, Firestore, configuration, and HTTP integrations
+firebase-admin==7.8.0
+python-dotenv==1.2.4
+httpx==0.28.1
+
+# Image and QR processing
+Pillow==13.0.0
+qrcode==8.2
+
+# Hosted AI providers: Gemini, Groq, Cerebras, OpenRouter, and Mistral
+google-genai==3.3.0
+groq==1.7.0
+cerebras-cloud-sdk==1.91.0
+openai==3.51.0
+mistralai==3.7.0
+
+# Local ModernBERT inference and model weights
+torch==2.15.0
+transformers==5.23.0
+safetensors==0.8.0
